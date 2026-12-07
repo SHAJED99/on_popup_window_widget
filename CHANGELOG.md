@@ -54,3 +54,10 @@
 ## 0.0.14
 
 - Now this can be use in BottomSheet.
+
+## 0.0.15
+
+- Smooth keyboard: the window follows the keyboard frame by frame instead of
+  tweening its size, and is no longer scaled down by a `FittedBox` on normal
+  screens. Content size changes still animate. Small screens and
+  `widgetMode` still scale to fit.

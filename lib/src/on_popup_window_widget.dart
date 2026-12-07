@@ -300,87 +300,88 @@ class OnPopupWindowWidget extends StatelessWidget {
       return m.width < t || m.height < t;
     }
 
-    Widget mainWidget() {
-      return FittedBox(
-        child: Container(
-          margin: !_fullScreenMode ? null : EdgeInsets.all(p * intend),
-          child: FittedBox(
-            fit: isResponsive() ? BoxFit.contain : BoxFit.none,
-            child: AnimatedContainer(
-              alignment: !_fullScreenMode ? null : Alignment.center,
-              curve: animationCurve,
-              duration: duration,
-              constraints:
-                  BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
-              width: isResponsive()
-                  ? null
-                  : m.width - (leftPadding() + rightPadding()),
-              height: isResponsive()
-                  ? null
-                  : m.height - (topPadding() + bottomPadding()),
-              margin: !_fullScreenMode
-                  ? null
-                  : (mainWindowPadding ??
-                      EdgeInsets.only(
-                          left: leftPadding(),
-                          right: rightPadding(),
-                          top: topPadding(),
-                          bottom: bottomPadding())),
-              child: Stack(
-                clipBehavior: Clip.none,
+    // Space between the window and the screen edges (full screen mode only).
+    EdgeInsetsGeometry windowMargin() => EdgeInsets.all(p * intend).add(
+        mainWindowPadding ??
+            EdgeInsets.only(
+                left: leftPadding(),
+                right: rightPadding(),
+                top: topPadding(),
+                bottom: bottomPadding()));
+
+    Widget windowContent() {
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            elevation: windowElevation ??
+                theme.dialogTheme.elevation ??
+                theme.buttonTheme.height / 2,
+            clipBehavior: Clip.antiAlias,
+            surfaceTintColor: Colors.transparent,
+            // color: theme.colorScheme.background,
+            color: Colors.transparent,
+            borderRadius: borderRadius ??
+                BorderRadius.circular(theme.buttonTheme.height / 2),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: p),
+              decoration: BoxDecoration(
+                  color: backgroundColor ??
+                      (material3
+                          ? theme.dialogTheme.backgroundColor ??
+                              theme.colorScheme.surface
+                          : theme.canvasColor)),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Material(
-                    elevation: windowElevation ??
-                        theme.dialogTheme.elevation ??
-                        theme.buttonTheme.height / 2,
-                    clipBehavior: Clip.antiAlias,
-                    surfaceTintColor: Colors.transparent,
-                    // color: theme.colorScheme.background,
-                    color: Colors.transparent,
-                    borderRadius: borderRadius ??
-                        BorderRadius.circular(theme.buttonTheme.height / 2),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: p),
-                      decoration: BoxDecoration(
-                          color: backgroundColor ??
-                              (material3
-                                  ? theme.dialogTheme.backgroundColor ??
-                                      theme.colorScheme.surface
-                                  : theme.canvasColor)),
+                  animatedSize2(titleChild()),
+                  Flexible(
+                    child: DefaultTextStyle(
+                      textAlign: defaultTextAlign,
+                      style: defaultTextStyle ??
+                          theme.dialogTheme.contentTextStyle ??
+                          theme.textTheme.titleSmall
+                              ?.copyWith(color: fc) ??
+                          TextStyle(
+                              color: fontColor ??
+                                  theme.colorScheme.onSurface),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          animatedSize2(titleChild()),
-                          Flexible(
-                            child: DefaultTextStyle(
-                              textAlign: defaultTextAlign,
-                              style: defaultTextStyle ??
-                                  theme.dialogTheme.contentTextStyle ??
-                                  theme.textTheme.titleSmall
-                                      ?.copyWith(color: fc) ??
-                                  TextStyle(
-                                      color: fontColor ??
-                                          theme.colorScheme.onSurface),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  childChild(),
-                                  animatedSize2(footerChild()),
-                                ],
-                              ),
-                            ),
-                          ),
+                          childChild(),
+                          animatedSize2(footerChild()),
                         ],
                       ),
                     ),
                   ),
-                  for (Widget w in overlapChildren) w
                 ],
               ),
             ),
           ),
-        ),
+          for (Widget w in overlapChildren) w
+        ],
       );
+    }
+
+    Widget mainWidget() {
+      final Widget window = ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
+        child: windowContent(),
+      );
+
+      // Widget mode or a very small screen: scaled down to fit.
+      if (isResponsive()) {
+        return FittedBox(
+          child: !_fullScreenMode
+              ? window
+              : Padding(padding: windowMargin(), child: window),
+        );
+      }
+
+      // Laid out at its real size within the free space. No scaling and no
+      // size tween, so it follows the keyboard frame by frame. Content size
+      // changes still animate (AnimatedSize).
+      return Padding(padding: windowMargin(), child: window);
     }
 
     if (!_fullScreenMode) return mainWidget();
