@@ -55,9 +55,16 @@
 
 - Now this can be use in BottomSheet.
 
-## 0.0.15
+## 0.1.0
 
 - Smooth keyboard: the window follows the keyboard frame by frame instead of
-  tweening its size, and is no longer scaled down by a `FittedBox` on normal
-  screens. Content size changes still animate. Small screens and
-  `widgetMode` still scale to fit.
+  tweening its size. Content size changes still animate. Text fields keep
+  their focus when the keyboard opens.
+- Visible changes:
+  - On normal screens the window is no longer scaled down by a `FittedBox`:
+    text and buttons show at their real size (slightly larger on phones).
+    Small screens and `widgetMode` still scale to fit.
+  - `mainWindowAlignment` now moves the window itself (before, the window
+    filled the free space and its content stayed near the centre).
+  - `mainWindowPadding` and `intend` now set the real space around the
+    window.

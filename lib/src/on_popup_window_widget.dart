@@ -364,24 +364,30 @@ class OnPopupWindowWidget extends StatelessWidget {
     }
 
     Widget mainWidget() {
-      final Widget window = ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
-        child: windowContent(),
-      );
+      // The keyboard can switch between the two layouts below. The window
+      // keeps its GlobalKey, so it is moved, not rebuilt: text fields keep
+      // their focus and the child keeps its state.
+      return _KeepWindow(builder: (Widget Function(Widget) keep) {
+        final Widget window = keep(ConstrainedBox(
+          constraints:
+              BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
+          child: windowContent(),
+        ));
 
-      // Widget mode or a very small screen: scaled down to fit.
-      if (isResponsive()) {
-        return FittedBox(
-          child: !_fullScreenMode
-              ? window
-              : Padding(padding: windowMargin(), child: window),
-        );
-      }
+        // Widget mode or a very small screen: scaled down to fit.
+        if (isResponsive()) {
+          return FittedBox(
+            child: !_fullScreenMode
+                ? window
+                : Padding(padding: windowMargin(), child: window),
+          );
+        }
 
-      // Laid out at its real size within the free space. No scaling and no
-      // size tween, so it follows the keyboard frame by frame. Content size
-      // changes still animate (AnimatedSize).
-      return Padding(padding: windowMargin(), child: window);
+        // Laid out at its real size within the free space. No scaling and
+        // no size tween, so it follows the keyboard frame by frame. Content
+        // size changes still animate (AnimatedSize).
+        return Padding(padding: windowMargin(), child: window);
+      });
     }
 
     if (!_fullScreenMode) return mainWidget();
@@ -391,4 +397,23 @@ class OnPopupWindowWidget extends StatelessWidget {
       child: mainWidget(),
     );
   }
+}
+
+/// Holds one [GlobalKey] for the window, so it keeps its state when the
+/// layout around it changes.
+class _KeepWindow extends StatefulWidget {
+  const _KeepWindow({required this.builder});
+
+  final Widget Function(Widget Function(Widget child) keep) builder;
+
+  @override
+  State<_KeepWindow> createState() => _KeepWindowState();
+}
+
+class _KeepWindowState extends State<_KeepWindow> {
+  final GlobalKey _windowKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => widget.builder(
+      (Widget child) => KeyedSubtree(key: _windowKey, child: child));
 }
