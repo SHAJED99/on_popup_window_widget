@@ -1,9 +1,10 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:on_popup_window_widget/on_popup_window_widget.dart';
 
-final ThemeData _theme =
-    ThemeData(useMaterial3: true, buttonTheme: const ButtonThemeData(height: 48));
+final ThemeData _theme = ThemeData(
+    useMaterial3: true, buttonTheme: const ButtonThemeData(height: 48));
 
 Widget _app(Widget popup) => MaterialApp(
       theme: _theme,
@@ -62,8 +63,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('shows in a dialog and is not scaled on a phone',
-      (tester) async {
+  testWidgets('shows in a dialog and is not scaled on a phone', (tester) async {
     _setView(tester, const Size(390, 844));
     late BuildContext context;
     await tester.pumpWidget(MaterialApp(
@@ -75,8 +75,8 @@ void main() {
     ));
     showDialog<void>(
       context: context,
-      builder: (_) => const OnPopupWindowWidget(
-          title: Text('Title'), child: Text('Body')),
+      builder: (_) =>
+          const OnPopupWindowWidget(title: Text('Title'), child: Text('Body')),
     );
     await tester.pumpAndSettle();
 
@@ -86,8 +86,8 @@ void main() {
 
   testWidgets('mainWindowAlignment moves the window', (tester) async {
     _setView(tester, const Size(390, 844));
-    await tester.pumpWidget(
-        _app(const OnPopupWindowWidget(child: Text('Body'))));
+    await tester
+        .pumpWidget(_app(const OnPopupWindowWidget(child: Text('Body'))));
     await tester.pumpAndSettle();
     final Rect centered = tester.getRect(_window());
 
@@ -158,6 +158,24 @@ void main() {
     expect(size.width, lessThanOrEqualTo(150));
     expect(size.height, lessThanOrEqualTo(100));
     expect(tester.takeException(), isNull);
+  });
+
+  test('inverseCanvasColor inverts RGB and keeps opacity', () {
+    const popup = OnPopupWindowWidget(child: SizedBox());
+    for (final int argb in [
+      0xFF123456, 0xFFFFFFFF, 0xFF000000, 0x80FF0000, 0xFFFAFAFA, 0xFF303030,
+      0xFFFEF7FF, // Material 3 light surface
+    ]) {
+      // ignore: deprecated_member_use
+      final int inv = popup.inverseCanvasColor(Color(argb)).value;
+      expect(inv >> 24, argb >> 24,
+          reason: 'alpha of ${argb.toRadixString(16)}');
+      for (final int shift in [16, 8, 0]) {
+        final int want = 255 - ((argb >> shift) & 0xFF);
+        expect(((inv >> shift) & 0xFF) - want, inInclusiveRange(-1, 1),
+            reason: 'channel $shift of ${argb.toRadixString(16)}');
+      }
+    }
   });
 
   testWidgets('nested popups each keep their own state', (tester) async {

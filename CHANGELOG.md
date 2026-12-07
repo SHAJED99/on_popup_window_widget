@@ -76,3 +76,12 @@
   BottomSheet example ends above the system navigation bar.
 - Added widget tests (layout, alignment, padding, `widgetMode`, and focus
   kept while the keyboard opens). No change to the widget itself.
+
+## 0.1.2
+
+- No analyzer notices on Flutter 3.50: `inverseCanvasColor` no longer uses the
+  deprecated `Color.red/green/blue/opacity`, and the `flutter/material.dart`
+  import stays (with its notice silenced) so the popup keeps working inside
+  apps that use `flutter/material.dart`. Switching to `material_ui` would make
+  it a separate Material library those apps' `Theme` and `TextField` don't see.
+- Still supports Flutter 3.10 and later.

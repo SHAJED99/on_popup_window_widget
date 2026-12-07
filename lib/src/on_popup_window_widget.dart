@@ -1,3 +1,6 @@
+// material_ui would be a separate copy of Material that apps on
+// flutter/material.dart do not see (their Theme, their TextField's Material).
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class OnPopupWindowWidget extends StatelessWidget {
@@ -156,8 +159,16 @@ class OnPopupWindowWidget extends StatelessWidget {
 
   final bool _fullScreenMode;
 
-  Color inverseCanvasColor(Color color) => Color.fromRGBO(
-      255 - color.red, 255 - color.green, 255 - color.blue, color.opacity);
+  /// The RGB inverse of [color], keeping its opacity. Inverting RGB turns the
+  /// hue by 180° and flips the lightness; HSLColor does this on every Flutter
+  /// version without the per-channel getters that changed in Flutter 3.27.
+  Color inverseCanvasColor(Color color) {
+    final HSLColor hsl = HSLColor.fromColor(color);
+    return hsl
+        .withHue((hsl.hue + 180) % 360)
+        .withLightness(1 - hsl.lightness)
+        .toColor();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -301,8 +312,8 @@ class OnPopupWindowWidget extends StatelessWidget {
     }
 
     // Space between the window and the screen edges (full screen mode only).
-    EdgeInsetsGeometry windowMargin() => EdgeInsets.all(p * intend).add(
-        mainWindowPadding ??
+    EdgeInsetsGeometry windowMargin() =>
+        EdgeInsets.all(p * intend).add(mainWindowPadding ??
             EdgeInsets.only(
                 left: leftPadding(),
                 right: rightPadding(),
@@ -340,11 +351,9 @@ class OnPopupWindowWidget extends StatelessWidget {
                       textAlign: defaultTextAlign,
                       style: defaultTextStyle ??
                           theme.dialogTheme.contentTextStyle ??
-                          theme.textTheme.titleSmall
-                              ?.copyWith(color: fc) ??
+                          theme.textTheme.titleSmall?.copyWith(color: fc) ??
                           TextStyle(
-                              color: fontColor ??
-                                  theme.colorScheme.onSurface),
+                              color: fontColor ?? theme.colorScheme.onSurface),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -369,8 +378,7 @@ class OnPopupWindowWidget extends StatelessWidget {
       // their focus and the child keeps its state.
       return _KeepWindow(builder: (Widget Function(Widget) keep) {
         final Widget window = keep(ConstrainedBox(
-          constraints:
-              BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
+          constraints: BoxConstraints(maxHeight: maxHeight, maxWidth: maxWidth),
           child: windowContent(),
         ));
 
@@ -414,6 +422,6 @@ class _KeepWindowState extends State<_KeepWindow> {
   final GlobalKey _windowKey = GlobalKey();
 
   @override
-  Widget build(BuildContext context) => widget.builder(
-      (Widget child) => KeyedSubtree(key: _windowKey, child: child));
+  Widget build(BuildContext context) => widget
+      .builder((Widget child) => KeyedSubtree(key: _windowKey, child: child));
 }
