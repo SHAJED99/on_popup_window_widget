@@ -29,13 +29,22 @@ class MyApp extends StatelessWidget {
           buttonTheme: const ButtonThemeData(height: h)),
       themeMode: ThemeMode.light,
       // themeMode: ThemeMode.dark,
-      home: Scaffold(
-        backgroundColor: Colors.amber,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 0),
-            child: Center(
-              child: MainWidget(),
+      // The whole Scaffold sits above the system navigation bar, so its bottom
+      // sheets (showBottomSheet) end at the safe area instead of running
+      // under the bar. The colour fills the area behind the bar.
+      home: ColoredBox(
+        color: Colors.amber,
+        child: SafeArea(
+          top: false,
+          child: Scaffold(
+            backgroundColor: Colors.amber,
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 0),
+                child: Center(
+                  child: MainWidget(),
+                ),
+              ),
             ),
           ),
         ),

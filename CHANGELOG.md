@@ -69,3 +69,10 @@
   - `mainWindowPadding` and `intend` now set the real space around the
     window.
 - Needs Flutter 3.10 or newer (it already used `MediaQuery.orientationOf`).
+
+## 0.1.1
+
+- Example: the app's `Scaffold` sits inside the safe area, so the
+  BottomSheet example ends above the system navigation bar.
+- Added widget tests (layout, alignment, padding, `widgetMode`, and focus
+  kept while the keyboard opens). No change to the widget itself.
