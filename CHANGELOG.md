@@ -68,3 +68,4 @@
     filled the free space and its content stayed near the centre).
   - `mainWindowPadding` and `intend` now set the real space around the
     window.
+- Needs Flutter 3.10 or newer (it already used `MediaQuery.orientationOf`).
