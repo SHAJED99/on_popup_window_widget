@@ -5,7 +5,16 @@ import 'package:on_popup_window_widget/on_popup_window_widget.dart';
 import 'package:on_process_button_widget/on_process_button_widget.dart';
 
 void main(List<String> args) {
+  setPopupDefaults();
   runApp(const MyApp());
+}
+
+/// App-wide defaults: every popup in this app uses them unless it passes its
+/// own value. Set them before the first popup is shown.
+void setPopupDefaults() {
+  OnPopupWindowDefaultValues.centerTitle = true;
+  OnPopupWindowDefaultValues.borderRadius = BorderRadius.circular(32);
+  OnPopupWindowDefaultValues.duration = const Duration(milliseconds: 300);
 }
 
 class MyApp extends StatelessWidget {
@@ -202,7 +211,7 @@ class MainWidget extends StatelessWidget {
                 ),
               ),
             ),
-            child: const Text("Overlay Widget"),
+            child: const Text("Widget Mode"),
           ),
           // OnPopupWindowWidget.widgetMode(
           //   title: const Text("Please select your Language"),
@@ -220,6 +229,44 @@ class MainWidget extends StatelessWidget {
           //   ],
           //   child: Column(children: children(context)),
           // ),
+
+          //! Global defaults
+          OnProcessButtonWidget(
+            expanded: false,
+            onTap: () => showDialog(
+              context: context,
+              // No style passed: the centered title and round corners come
+              // from setPopupDefaults().
+              builder: (context) => const OnPopupWindowWidget(
+                title: Text("Global defaults"),
+                footer:
+                    OnProcessButtonWidget(expanded: false, child: Text("Okay")),
+                child: Text("This popup sets no style of its own. Its "
+                    "centered title and round corners come from "
+                    "OnPopupWindowDefaultValues, set once in main()."),
+              ),
+            ),
+            child: const Text("Global defaults"),
+          ),
+
+          //! Widget value wins over the global default
+          OnProcessButtonWidget(
+            expanded: false,
+            onTap: () => showDialog(
+              context: context,
+              builder: (context) => const OnPopupWindowWidget(
+                centerTitle: false,
+                borderRadius: BorderRadius.zero,
+                title: Text("Widget value wins"),
+                footer:
+                    OnProcessButtonWidget(expanded: false, child: Text("Okay")),
+                child: Text("This popup passes centerTitle: false and "
+                    "borderRadius: BorderRadius.zero, so it ignores the "
+                    "global defaults for those two."),
+              ),
+            ),
+            child: const Text("Widget value wins"),
+          ),
 
           OnProcessButtonWidget(
             onTap: () {
