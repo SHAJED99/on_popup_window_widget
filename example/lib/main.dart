@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:on_popup_window_widget/on_popup_window_widget.dart';
 import 'package:on_process_button_widget/on_process_button_widget.dart';
@@ -29,12 +30,22 @@ class MyApp extends StatelessWidget {
           buttonTheme: const ButtonThemeData(height: h)),
       themeMode: ThemeMode.light,
       // themeMode: ThemeMode.dark,
-      home: Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Center(
-              child: MainWidget(),
+      // The whole Scaffold sits above the system navigation bar, so its bottom
+      // sheets (showBottomSheet) end at the safe area instead of running
+      // under the bar. The colour fills the area behind the bar.
+      home: ColoredBox(
+        color: Colors.amber,
+        child: SafeArea(
+          top: false,
+          child: Scaffold(
+            backgroundColor: Colors.amber,
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 0),
+                child: Center(
+                  child: MainWidget(),
+                ),
+              ),
             ),
           ),
         ),
@@ -78,6 +89,7 @@ class MainWidget extends StatelessWidget {
     return showDialog(
       context: context,
       builder: (context) => OnPopupWindowWidget(
+        biggerMaxSize: 1000,
         intend: intend,
         title: const Text("Please select your Language"),
         footer: Container(
@@ -122,78 +134,128 @@ class MainWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        //! Responsive
-        OnProcessButtonWidget(
-          expanded: false,
-          onTap: () => showDialog(
-            context: context,
-            builder: (context) => OnPopupWindowWidget(
-              title: const Text("Please select your Language"),
-              footer: const OnProcessButtonWidget(
-                  expanded: false, child: Text("Okay")),
-              child: Column(children: children(context)),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          //! Responsive
+          OnProcessButtonWidget(
+            expanded: false,
+            onTap: () => showDialog(
+              context: context,
+              builder: (context) => OnPopupWindowWidget(
+                biggerMaxSize: 1000,
+                title: const Text("Please select your Language"),
+                footer: const OnProcessButtonWidget(
+                    expanded: false, child: Text("Okay")),
+                // child: Column(children: children(context)),
+                child: Column(
+                  children: [
+                    Container(
+                      height: 100,
+                      color: Colors.amber,
+                    ),
+                    TextFormField(),
+                  ],
+                ),
+              ),
             ),
+            child: const Text("Press here"),
           ),
-          child: const Text("Press here"),
-        ),
 
-        //! Overlay Widget
-        OnProcessButtonWidget(
-          expanded: false,
-          // onTap: () => showDialog(
-          //   context: context,
-          //   builder: (context) => OnPopupWindowWidget(
-          //     title: const Text("Please select your Language"),
-          //     footer: Column(
-          //       children: [
-          //         const OnProcessButtonWidget(expanded: false, child: Text("Okay")),
-          //         TextFormField()
-          //       ],
-          //     ),
-          //     overlapChildren: const [
-          //       Positioned(
-          //         right: -10,
-          //         top: -10,
-          //         child: OnProcessButtonWidget(
-          //           contentPadding: EdgeInsets.zero,
-          //           child: Icon(Icons.cancel, color: Colors.white),
-          //         ),
+          //! Overlay Widget
+          OnProcessButtonWidget(
+            expanded: false,
+            onTap: () async {
+              await showCustomDialog(context, 1);
+              return;
+            },
+            child: const Text("Overlay Widget"),
+          ),
+
+          //! Widget Mode
+          OnProcessButtonWidget(
+            expanded: false,
+            onTap: () => showDialog(
+              context: context,
+              builder: (context) => Center(
+                child: Container(
+                  // color: Colors.amber,
+                  child: OnPopupWindowWidget.widgetMode(
+                    title: const Text("Please select your Language"),
+                    footer: const OnProcessButtonWidget(
+                        expanded: false, child: Text("Okay")),
+                    overlapChildren: [
+                      Positioned(
+                        right: -10,
+                        top: -10,
+                        child: OnProcessButtonWidget(
+                          contentPadding: EdgeInsets.zero,
+                          onDone: (isSuccess) =>
+                              print("________________________________________"),
+                          child: const Icon(Icons.cancel, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                    child: Column(children: children(context)),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text("Overlay Widget"),
+          ),
+          // OnPopupWindowWidget.widgetMode(
+          //   title: const Text("Please select your Language"),
+          //   footer: const OnProcessButtonWidget(
+          //       expanded: false, child: Text("Okay")),
+          //   overlapChildren: const [
+          //     Positioned(
+          //       right: -10,
+          //       top: -10,
+          //       child: OnProcessButtonWidget(
+          //         contentPadding: EdgeInsets.zero,
+          //         child: Icon(Icons.cancel, color: Colors.white),
           //       ),
-          //     ],
-          //     child: Column(children: children(context)),
-          //   ),
+          //     ),
+          //   ],
+          //   child: Column(children: children(context)),
           // ),
-          onTap: () async {
-            await showCustomDialog(context, 1);
-            return;
-          },
-          child: const Text("Overlay Widget"),
-        ),
 
-        //! Widget Mode
-        // Expanded(
-        //   child: Center(
-        //     child: OnPopupWindowWidget.widgetMode(
-        //       title: const Text("Please select your Language"),
-        //       footer: const OnProcessButtonWidget(expanded: false, child: Text("Okay")),
-        //       overlapChildren: const [
-        //         Positioned(
-        //           right: -10,
-        //           top: -10,
-        //           child: OnProcessButtonWidget(
-        //             contentPadding: EdgeInsets.zero,
-        //             child: Icon(Icons.cancel, color: Colors.white),
-        //           ),
-        //         ),
-        //       ],
-        //       child: Column(children: children(context)),
-        //     ),
-        //   ),
-        // )
-      ],
+          OnProcessButtonWidget(
+            onTap: () {
+              showBottomSheet(
+                context: context,
+                // backgroundColor: Colors.transparent,
+                enableDrag: true,
+                showDragHandle: true,
+                builder: (context) {
+                  return OnPopupWindowWidget.widgetMode(
+                    windowElevation: 0,
+                    backgroundColor: Colors.transparent,
+                    intend: 0,
+                    title: const Text("Please select your Language"),
+                    footer: const OnProcessButtonWidget(
+                        expanded: false, child: Text("Okay")),
+                    // overlapChildren: const [
+                    //   Positioned(
+                    //     right: -10,
+                    //     top: -10,
+                    //     child: OnProcessButtonWidget(
+                    //       contentPadding: EdgeInsets.zero,
+                    //       child: Icon(Icons.cancel, color: Colors.white),
+                    //     ),
+                    //   ),
+                    // ],
+                    child: Column(children: children(context)),
+                  );
+                },
+              );
+              return null;
+            },
+            child: const Text('BottomSheet'),
+          )
+        ],
+      ),
     );
   }
 }
