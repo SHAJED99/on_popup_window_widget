@@ -206,4 +206,43 @@ void main() {
     expect(_StateProbe.created, 2);
     expect(tester.takeException(), isNull);
   });
+
+  group('OnPopupWindowDefaultValues', () {
+    tearDown(OnPopupWindowDefaultValues.reset);
+
+    Color windowColor(WidgetTester tester) {
+      final Container box = tester.widget<Container>(find
+          .descendant(
+              of: find.byType(Material).last, matching: find.byType(Container))
+          .first);
+      return (box.decoration! as BoxDecoration).color!;
+    }
+
+    testWidgets('a global default is used when the widget sets none',
+        (tester) async {
+      OnPopupWindowDefaultValues.backgroundColor = Colors.red;
+      OnPopupWindowDefaultValues.mainWindowAlignment = Alignment.topCenter;
+      _setView(tester, const Size(400, 800));
+      await tester.pumpWidget(_app(const OnPopupWindowWidget(
+          child: SizedBox(key: Key('c'), width: 100, height: 100))));
+
+      expect(windowColor(tester), Colors.red);
+      final Align align = tester.widget<Align>(find
+          .ancestor(
+              of: find.byType(Material).last, matching: find.byType(Align))
+          .last);
+      expect(align.alignment, Alignment.topCenter);
+    });
+
+    testWidgets('the widget value wins over the global default',
+        (tester) async {
+      OnPopupWindowDefaultValues.backgroundColor = Colors.red;
+      _setView(tester, const Size(400, 800));
+      await tester.pumpWidget(_app(const OnPopupWindowWidget(
+          backgroundColor: Colors.green,
+          child: SizedBox(width: 100, height: 100))));
+
+      expect(windowColor(tester), Colors.green);
+    });
+  });
 }

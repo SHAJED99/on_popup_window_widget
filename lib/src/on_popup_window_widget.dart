@@ -3,17 +3,22 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'on_popup_window_default_values.dart';
+
+/// Short name for the global defaults, used in [OnPopupWindowWidget.buildWidget].
+typedef _D = OnPopupWindowDefaultValues;
+
 class OnPopupWindowWidget extends StatelessWidget {
   const OnPopupWindowWidget(
       {Key? key,
-      this.mainWindowAlignment = Alignment.center,
+      this.mainWindowAlignment,
       this.borderRadius,
       this.child,
       this.contentPadding,
       this.centerTitle,
       this.defaultTextStyle,
-      this.defaultTextAlign = TextAlign.center,
-      this.duration = const Duration(milliseconds: 500),
+      this.defaultTextAlign,
+      this.duration,
       this.footer,
       this.mainWindowPadding,
       this.mainWindowMaxPadding,
@@ -29,23 +34,23 @@ class OnPopupWindowWidget extends StatelessWidget {
       this.fontColor,
       this.childScrollController,
       this.intend = 1,
-      this.animationCurve = Curves.easeInOut,
+      this.animationCurve,
       this.responsiveMinSize,
       this.backgroundColor,
-      this.noScrollingChild = false})
+      this.noScrollingChild})
       : _fullScreenMode = true,
         super(key: key);
 
   const OnPopupWindowWidget.widgetMode(
       {Key? key,
-      this.mainWindowAlignment = Alignment.center,
+      this.mainWindowAlignment,
       this.borderRadius,
       this.child,
       this.contentPadding,
       this.centerTitle,
       this.defaultTextStyle,
-      this.defaultTextAlign = TextAlign.center,
-      this.duration = const Duration(milliseconds: 500),
+      this.defaultTextAlign,
+      this.duration,
       this.footer,
       this.mainWindowPadding,
       this.mainWindowMaxPadding,
@@ -61,15 +66,15 @@ class OnPopupWindowWidget extends StatelessWidget {
       this.fontColor,
       this.childScrollController,
       this.intend = 1,
-      this.animationCurve = Curves.easeInOut,
+      this.animationCurve,
       this.responsiveMinSize,
       this.backgroundColor,
-      this.noScrollingChild = false})
+      this.noScrollingChild})
       : _fullScreenMode = false,
         super(key: key);
 
   /// Window bigger max size
-  /// Default: theme.buttonTheme.height * 16
+  /// Default: theme.buttonTheme.height * 15
   final double? biggerMaxSize;
 
   /// Default: BorderRadius.circular(theme.buttonTheme.height/2)
@@ -88,7 +93,7 @@ class OnPopupWindowWidget extends StatelessWidget {
   final double? contentPadding;
 
   /// Child and footer text align
-  final TextAlign defaultTextAlign;
+  final TextAlign? defaultTextAlign;
 
   /// Child and footer text style
   /// Default: theme.dialogTheme.contentTextStyle ?? theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurface) ?? const TextStyle(),
@@ -98,7 +103,7 @@ class OnPopupWindowWidget extends StatelessWidget {
   final Widget? divider;
 
   /// Container size changing animation duration
-  final Duration duration;
+  final Duration? duration;
 
   /// Default font color
   final Color? fontColor;
@@ -110,7 +115,7 @@ class OnPopupWindowWidget extends StatelessWidget {
   final int intend;
 
   /// Popup window alignment on the screen
-  final AlignmentGeometry mainWindowAlignment;
+  final AlignmentGeometry? mainWindowAlignment;
 
   /// Max popup window padding from screen
   /// Default: (contentPadding ?? theme.buttonTheme.height / 2) * 4
@@ -144,7 +149,7 @@ class OnPopupWindowWidget extends StatelessWidget {
   final double? windowElevation;
 
   /// Animation curve
-  final Curve animationCurve;
+  final Curve? animationCurve;
 
   /// Min size for responsive behave
   /// Default: smallerMaxSize / 1.5
@@ -155,7 +160,7 @@ class OnPopupWindowWidget extends StatelessWidget {
   final Color? backgroundColor;
 
   /// Child will not scroll. Do not use it if the child is bigger the half of screen size
-  final bool noScrollingChild;
+  final bool? noScrollingChild;
 
   final bool _fullScreenMode;
 
@@ -198,6 +203,42 @@ class OnPopupWindowWidget extends StatelessWidget {
 
   Widget buildWidget(
       BuildContext context, BoxConstraints box, ThemeData theme) {
+    // Each value: the widget's, else the global default
+    // (OnPopupWindowDefaultValues), else the built-in one. These locals
+    // shadow the fields for the rest of this method.
+    final AlignmentGeometry mainWindowAlignment =
+        this.mainWindowAlignment ?? _D.mainWindowAlignment ?? Alignment.center;
+    final BorderRadiusGeometry? borderRadius =
+        this.borderRadius ?? _D.borderRadius;
+    final double? contentPadding = this.contentPadding ?? _D.contentPadding;
+    final bool? centerTitle = this.centerTitle ?? _D.centerTitle;
+    final TextStyle? defaultTextStyle =
+        this.defaultTextStyle ?? _D.defaultTextStyle;
+    final TextAlign defaultTextAlign =
+        this.defaultTextAlign ?? _D.defaultTextAlign ?? TextAlign.center;
+    final Duration duration =
+        this.duration ?? _D.duration ?? const Duration(milliseconds: 500);
+    final EdgeInsetsGeometry? mainWindowPadding =
+        this.mainWindowPadding ?? _D.mainWindowPadding;
+    final double? mainWindowMaxPadding =
+        this.mainWindowMaxPadding ?? _D.mainWindowMaxPadding;
+    final double? smallerMaxSize = this.smallerMaxSize ?? _D.smallerMaxSize;
+    final double? biggerMaxSize = this.biggerMaxSize ?? _D.biggerMaxSize;
+    final Widget? divider = this.divider ?? _D.divider;
+    final Orientation? supportedOrientation =
+        this.supportedOrientation ?? _D.supportedOrientation;
+    final TextStyle? titleTextStyle = this.titleTextStyle ?? _D.titleTextStyle;
+    final double? windowElevation = this.windowElevation ?? _D.windowElevation;
+    final bool? useMaterial3 = this.useMaterial3 ?? _D.useMaterial3;
+    final Color? fontColor = this.fontColor ?? _D.fontColor;
+    final Curve animationCurve =
+        this.animationCurve ?? _D.animationCurve ?? Curves.easeInOut;
+    final double? responsiveMinSize =
+        this.responsiveMinSize ?? _D.responsiveMinSize;
+    final Color? backgroundColor = this.backgroundColor ?? _D.backgroundColor;
+    final bool noScrollingChild =
+        this.noScrollingChild ?? _D.noScrollingChild ?? false;
+
     Size m = Size(box.maxWidth, box.maxHeight);
     // double p = pad(theme);
     double p = contentPadding ?? theme.buttonTheme.height / 2;

@@ -85,3 +85,14 @@
   apps that use `flutter/material.dart`. Switching to `material_ui` would make
   it a separate Material library those apps' `Theme` and `TextField` don't see.
 - Still supports Flutter 3.10 and later.
+
+## 0.2.0
+
+- Added `OnPopupWindowDefaultValues`: app-wide default values for the popup,
+  set once (for example in `main()`). A value passed to the widget still wins;
+  when neither is set, the built-in default applies. `reset()` clears them.
+- `mainWindowAlignment`, `defaultTextAlign`, `duration`, `animationCurve` and
+  `noScrollingChild` are now nullable with no constructor default, so a global
+  default can apply. Their built-in values are unchanged, and code that passes
+  them keeps working. Only code that reads these fields from a widget sees the
+  new nullable types.
