@@ -245,4 +245,36 @@ void main() {
       expect(windowColor(tester), Colors.green);
     });
   });
+
+  group('maxWindowWidth and maxWindowHeight', () {
+    tearDown(OnPopupWindowDefaultValues.reset);
+
+    // Asks for far more room than any limit, so the limit decides the size.
+    const Widget big = SizedBox(width: 2000, height: 2000);
+
+    testWidgets('limit the window in portrait', (tester) async {
+      _setView(tester, const Size(600, 1000));
+      await tester.pumpWidget(_app(const OnPopupWindowWidget(
+          maxWindowWidth: 250, maxWindowHeight: 300, child: big)));
+
+      expect(tester.getSize(find.byType(Material).last), const Size(250, 300));
+    });
+
+    testWidgets('limit the window in landscape too', (tester) async {
+      _setView(tester, const Size(1000, 600));
+      await tester.pumpWidget(_app(const OnPopupWindowWidget(
+          maxWindowWidth: 250, maxWindowHeight: 300, child: big)));
+
+      expect(tester.getSize(find.byType(Material).last), const Size(250, 300));
+    });
+
+    testWidgets('work as global defaults', (tester) async {
+      OnPopupWindowDefaultValues.maxWindowWidth = 250;
+      OnPopupWindowDefaultValues.maxWindowHeight = 300;
+      _setView(tester, const Size(600, 1000));
+      await tester.pumpWidget(_app(const OnPopupWindowWidget(child: big)));
+
+      expect(tester.getSize(find.byType(Material).last), const Size(250, 300));
+    });
+  });
 }

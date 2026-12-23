@@ -54,6 +54,14 @@ class OnPopupWindowDefaultValues {
   /// Window bigger max size. Built-in: `theme.buttonTheme.height * 15`.
   static double? biggerMaxSize;
 
+  /// Max window width in both orientations. Built-in: null, so
+  /// [biggerMaxSize] or [smallerMaxSize] sets it by orientation.
+  static double? maxWindowWidth;
+
+  /// Max window height in both orientations. Built-in: null, so
+  /// [biggerMaxSize] or [smallerMaxSize] sets it by orientation.
+  static double? maxWindowHeight;
+
   /// Divider under the title. Built-in: `Divider(height: 0)`.
   static Widget? divider;
 
@@ -98,6 +106,8 @@ class OnPopupWindowDefaultValues {
     mainWindowMaxPadding = null;
     smallerMaxSize = null;
     biggerMaxSize = null;
+    maxWindowWidth = null;
+    maxWindowHeight = null;
     divider = null;
     supportedOrientation = null;
     titleTextStyle = null;

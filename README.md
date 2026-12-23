@@ -93,6 +93,8 @@ Every field of `OnPopupWindowDefaultValues` is `null` until you set it. For each
 | `mainWindowMaxPadding` | `double` | `contentPadding * 4` |
 | `smallerMaxSize` | `double` | `theme.buttonTheme.height * 10` |
 | `biggerMaxSize` | `double` | `theme.buttonTheme.height * 15` |
+| `maxWindowWidth` | `double` | `null` (`biggerMaxSize` in landscape, `smallerMaxSize` in portrait) |
+| `maxWindowHeight` | `double` | `null` (`smallerMaxSize` in landscape, `biggerMaxSize` in portrait) |
 | `divider` | `Widget` | `Divider(height: 0)` |
 | `supportedOrientation` | `Orientation` | `null` (both orientations) |
 | `titleTextStyle` | `TextStyle` | `theme.dialogTheme.titleTextStyle`, else bold `theme.textTheme.titleMedium` |

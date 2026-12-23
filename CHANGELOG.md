@@ -96,3 +96,7 @@
   default can apply. Their built-in values are unchanged, and code that passes
   them keeps working. Only code that reads these fields from a widget sees the
   new nullable types.
+- Added `maxWindowWidth` and `maxWindowHeight`: a max window size that is the
+  same in both orientations. When set, they override the width and height
+  that `biggerMaxSize` and `smallerMaxSize` give by orientation. Both also
+  have global defaults.

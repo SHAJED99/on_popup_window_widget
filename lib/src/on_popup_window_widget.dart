@@ -24,6 +24,8 @@ class OnPopupWindowWidget extends StatelessWidget {
       this.mainWindowMaxPadding,
       this.smallerMaxSize,
       this.biggerMaxSize,
+      this.maxWindowWidth,
+      this.maxWindowHeight,
       this.title,
       this.divider,
       this.supportedOrientation,
@@ -56,6 +58,8 @@ class OnPopupWindowWidget extends StatelessWidget {
       this.mainWindowMaxPadding,
       this.smallerMaxSize,
       this.biggerMaxSize,
+      this.maxWindowWidth,
+      this.maxWindowHeight,
       this.title,
       this.divider,
       this.supportedOrientation,
@@ -76,6 +80,14 @@ class OnPopupWindowWidget extends StatelessWidget {
   /// Window bigger max size
   /// Default: theme.buttonTheme.height * 15
   final double? biggerMaxSize;
+
+  /// Max window width in both orientations. Overrides the width that
+  /// [biggerMaxSize] or [smallerMaxSize] would give.
+  final double? maxWindowWidth;
+
+  /// Max window height in both orientations. Overrides the height that
+  /// [biggerMaxSize] or [smallerMaxSize] would give.
+  final double? maxWindowHeight;
 
   /// Default: BorderRadius.circular(theme.buttonTheme.height/2)
   final BorderRadiusGeometry? borderRadius;
@@ -224,6 +236,8 @@ class OnPopupWindowWidget extends StatelessWidget {
         this.mainWindowMaxPadding ?? _D.mainWindowMaxPadding;
     final double? smallerMaxSize = this.smallerMaxSize ?? _D.smallerMaxSize;
     final double? biggerMaxSize = this.biggerMaxSize ?? _D.biggerMaxSize;
+    final double? maxWindowWidth = this.maxWindowWidth ?? _D.maxWindowWidth;
+    final double? maxWindowHeight = this.maxWindowHeight ?? _D.maxWindowHeight;
     final Widget? divider = this.divider ?? _D.divider;
     final Orientation? supportedOrientation =
         this.supportedOrientation ?? _D.supportedOrientation;
@@ -250,9 +264,11 @@ class OnPopupWindowWidget extends StatelessWidget {
     double maxS = biggerMaxSize ?? bh * 15;
     double minS = smallerMaxSize ?? (bh * 10);
 
-    bool showPadding = ((landscape ? m.width : m.height)) < maxS;
-    double maxWidth = landscape ? maxS : minS;
-    double maxHeight = !landscape ? maxS : minS;
+    double maxWidth = maxWindowWidth ?? (landscape ? maxS : minS);
+    double maxHeight = maxWindowHeight ?? (!landscape ? maxS : minS);
+    // Small padding when the screen is no bigger than the window along the
+    // long axis; mainWindowMaxPadding otherwise.
+    bool showPadding = landscape ? m.width < maxWidth : m.height < maxHeight;
     // double p = (contentPadding ?? theme.buttonTheme.height / 2);
 
     bool material3 = useMaterial3 ?? theme.useMaterial3;
